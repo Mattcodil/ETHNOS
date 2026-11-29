@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0e1320">
+<title>شش دیار</title>
+<style>:root{
+  --bg1:#0e1320;--bg2:#1a2236;--panel:#1f2940;--panel2:#273352;--line:#35435f;
+  --ink:#eef1f8;--dim:#9aa6c0;--gold:#ffd166;--bad:#ff7b7b;--ok:#7be0a4;
+  --cw:60px;--ch:88px;
+  font-family:"Vazirmatn","Vazir","IRANSans",Tahoma,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg1));color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{height:100dvh}
+.game{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:5px;position:relative}
+
+/* بالا */
+.top{display:flex;align-items:center;gap:8px;min-height:34px}
+.ttl{font-weight:800;font-size:17px;color:var(--gold);letter-spacing:.2px}
+.age{font-size:12px;color:var(--dim);background:var(--panel);border-radius:99px;padding:3px 10px}
+.dragons{margin-inline-start:auto;display:flex;align-items:center;gap:3px;font-size:13px}
+.dragons i{width:10px;height:10px;border-radius:50%;border:2px solid var(--bad);display:inline-block}
+.dragons i.on{background:var(--bad)}
+.ib{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:700}
+
+.players{display:flex;gap:5px}
+.pl{flex:1;min-width:0;background:var(--panel);border:1.5px solid transparent;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;gap:1px;font-size:11px}
+.pl.cur{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 25%,transparent)}
+.pl .r1{display:flex;align-items:center;gap:5px}
+.pl .dot{width:10px;height:10px;border-radius:50%;background:var(--pc);flex:none}
+.pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.pl .sc{margin-inline-start:auto;font-weight:800;color:var(--pc);font-size:14px}
+.pl .r2{color:var(--dim);display:flex;gap:8px;white-space:nowrap}
+
+.tribes{display:flex;align-items:center;gap:4px;justify-content:center;font-size:11px;color:var(--dim);background:var(--panel);border-radius:8px;padding:3px 6px;cursor:pointer}
+.tribes span.i{font-size:16px}
+
+/* صفحه */
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:5px}
+.region{background:var(--panel);border-radius:10px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative}
+.region.target{box-shadow:0 0 0 3px var(--gold)}
+.region.pick{box-shadow:0 0 0 3px var(--gold);cursor:pointer}
+.region.pulse{animation:pulse 1.2s ease-out 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--gold)}40%{box-shadow:0 0 0 6px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.rh{background:var(--c);color:var(--ink2,#fff);padding:2px 6px;font-weight:800;font-size:12px;display:flex;gap:5px;align-items:center}
+.rh.dark{color:#1b1b1b}
+.tok{display:flex;gap:3px;justify-content:center;padding:4px 3px 2px}
+.tok i{font-style:normal;font-size:11px;min-width:20px;text-align:center;border-radius:5px;padding:1px 3px;background:var(--panel2);color:var(--dim)}
+.tok i.first{background:var(--gold);color:#2a2100;font-weight:800;font-size:13px}
+.tok i.next{color:var(--ink);background:#3a4868}
+.tok i.off{opacity:.35}
+.mks{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-content:center;justify-content:center;padding:2px 4px 5px}
+.mk{width:26px;height:26px;border-radius:50%;background:var(--pc);color:#101522;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid transparent}
+.mk.lead{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+.mks .none{color:var(--dim);font-size:11px;opacity:.6}
+
+/* کارت */
+.card{position:relative;flex:none;width:var(--cw);height:var(--ch);border-radius:9px;background:linear-gradient(180deg,#f6f1e6,#e3dac4);color:#27211a;border:2px solid #fff6;display:flex;flex-direction:column;align-items:center;overflow:hidden;box-shadow:0 2px 6px #0007;transition:transform .12s,box-shadow .12s;user-select:none}
+.card .strip{width:100%;height:20px;background:var(--c);display:grid;place-items:center;font-size:13px;font-weight:800}
+.card .ico{font-size:30px;line-height:1;margin-top:9px}
+.card .nm{font-size:10.5px;font-weight:800;margin-top:6px;padding:0 2px;text-align:center}
+.card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--gold),0 6px 12px #000a}
+.card.new{animation:glow 1.4s ease-out 1}
+@keyframes glow{0%{box-shadow:0 0 0 0 #fff}30%{box-shadow:0 0 0 6px #fff8}100%{box-shadow:0 2px 6px #0007}}
+.card.dim{opacity:.45}
+.card.empty{background:transparent;border:2px dashed var(--line);box-shadow:none}
+.card.back{background:repeating-linear-gradient(45deg,#2a3556,#2a3556 6px,#323f66 6px,#323f66 12px);border-color:#5d6e9a;color:var(--ink);justify-content:center;gap:2px}
+.card.back .big{font-size:26px}
+.card.back small{font-size:10px;color:var(--dim)}
+.card.mini{--cw:54px;--ch:80px}
+.card.mini .ico{font-size:26px;margin-top:6px}
+.card.mini .nm{font-size:10px;margin-top:4px}
+
+/* بازار */
+.market{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:10px;padding:6px 6px 5px}
+.market .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;color:var(--dim);letter-spacing:.5px}
+.market .row{display:flex;gap:5px;flex:1;justify-content:space-between;padding-top:4px}
+.market .row .card.sel{transform:translateY(-6px)}
+
+.log{font-size:12px;color:var(--dim);background:#00000030;border-radius:8px;padding:5px 8px;min-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+
+/* دست */
+.hand{display:flex;overflow-x:auto;overflow-y:hidden;padding:16px 6px 4px;background:var(--panel);border-radius:10px;min-height:calc(var(--ch) + 24px);scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+.hand .card{margin-inline-end:6px}
+.hand.tight .card{margin-inline-end:-10px}
+.hand .card.sel{z-index:2}
+.hand .card:last-child{margin-inline-end:0}
+.hand .empty-msg{color:var(--dim);font-size:12px;margin:auto;padding:20px}
+
+/* نوار اقدام */
+.bar{min-height:50px;display:flex;align-items:center;gap:8px;padding:0 2px}
+.bar .hint{flex:1;font-size:12px;color:var(--dim);line-height:1.5}
+.bar .hint.bad{color:var(--bad)}
+.bar .hint.ok{color:var(--ok)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;background:var(--panel2);color:var(--ink)}
+.btn.primary{background:linear-gradient(180deg,#ffd166,#f2b233);color:#2a2100;box-shadow:0 3px 0 #b7841a}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 #b7841a}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.wait::after{content:'';display:inline-block;width:1.2em;text-align:start;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+/* پنجره‌ها */
+.ov{position:fixed;inset:0;background:#05070dcc;display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:480px;max-height:88dvh;overflow:auto;background:var(--bg2);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px)}}
+.sheet h2{margin:0 0 4px;font-size:18px;color:var(--gold)}
+.sheet h3{margin:14px 0 4px;font-size:14px;color:var(--gold)}
+.sheet p,.sheet li{font-size:13px;line-height:1.9;color:#d4dbee}
+.sheet ul{margin:2px 0;padding-inline-start:20px}
+.cards-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 6px;justify-content:center}
+.cards-row .card.sel{transform:translateY(-6px)}
+.pv{background:var(--panel);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.8;margin:8px 0}
+.pv b{color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.chip.on{border-color:var(--gold);background:#3a3320;color:var(--gold)}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns .btn{flex:1}
+table.sum{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.sum th,table.sum td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.sum th{color:var(--dim);font-weight:600;font-size:12px}
+table.sum td.rn{text-align:start;font-weight:700}
+table.sum tr.tot td{font-weight:800;font-size:15px;border-top:2px solid var(--line)}
+.win{color:var(--gold)}
+.tr{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.tr .i{font-size:26px}
+.tr b{font-size:14px}
+.hist div{font-size:12.5px;padding:4px 0;border-bottom:1px solid #ffffff14;color:#cfd6ea}
+
+/* شروع */
+.start{height:100dvh;display:grid;place-items:center;padding:16px}
+.hero{width:100%;max-width:400px;text-align:center}
+.hero .logo{font-size:56px}
+.hero h1{margin:4px 0 0;font-size:38px;color:var(--gold);text-shadow:0 3px 0 #7a5a10}
+.hero .sub{color:var(--dim);margin:2px 0 18px;font-size:14px}
+.hero .opt{background:var(--panel);border-radius:14px;padding:12px;margin:10px 0;text-align:start}
+.hero .opt .t{font-size:12px;color:var(--dim);margin-bottom:6px}
+.hero .chips{justify-content:center}
+.hero .btn.primary{width:100%;padding:14px;font-size:17px;margin-top:8px}
+.hero .note{font-size:11px;color:var(--dim);margin-top:14px}
+
+@media (max-height:700px){:root{--cw:54px;--ch:80px}.card .ico{font-size:26px;margin-top:6px}.card.mini{--cw:50px;--ch:72px}}
+@media (min-width:481px){.game{border-inline:1px solid var(--line)}}
+.market .row .card{flex:1 1 0;width:auto;min-width:0;max-width:62px}
+.market{padding-inline:8px}
+.card.mini .nm{font-size:9px;letter-spacing:-.2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>/* شش دیار — موتور قوانین (بدون وابستگی به رابط کاربری) */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Engine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const REGIONS = [
+    { id: 0, name: 'البرز', glyph: '▲', color: '#d64545' },
+    { id: 1, name: 'کویر', glyph: '●', color: '#ef8a2b' },
+    { id: 2, name: 'مرو', glyph: '◆', color: '#e3c13b' },
+    { id: 3, name: 'خزر', glyph: '■', color: '#34a56f' },
+    { id: 4, name: 'خلیج', glyph: '★', color: '#3b82c4' },
+    { id: 5, name: 'زاگرس', glyph: '✚', color: '#8b5cf6' },
+  ];
+
+  const TRIBES = [
+    { id: 'peri', name: 'پریان', icon: '🧚', desc: 'پرچم را در هر دیاری که بخواهی بگذار.' },
+    { id: 'smith', name: 'آهنگران', icon: '⚒️', desc: 'در امتیازِ اندازه‌ی گروه، یک کارت اضافه حساب می‌شود.' },
+    { id: 'div', name: 'دیوان', icon: '👹', desc: 'اگر بزرگ‌ترین گروهِ دیوان این دوره باشد، نشان دیو را می‌گیری: ۳ امتیاز در پایان دوره.' },
+    { id: 'bard', name: 'رامشگران', icon: '🎻', desc: 'یک کارت از روی بسته بردار.' },
+    { id: 'nomad', name: 'کوچ‌نشینان', icon: '🐪', desc: 'همه‌ی کارت‌های دستت را نگه می‌داری (بدون دور ریختن).' },
+    { id: 'merchant', name: 'بازرگانان', icon: '💰', desc: 'همان لحظه ۲ امتیاز بگیر.' },
+    { id: 'seer', name: 'پیشگویان', icon: '🔮', desc: 'یک کارت از کارت‌های رو را رایگان بردار.' },
+    { id: 'guard', name: 'نگهبانان', icon: '🛡️', desc: 'یک نشان نگهبان می‌گیری؛ در تساوی، هر که نگهبان بیشتری دارد برنده است.' },
+    { id: 'shadow', name: 'سایه‌ها', icon: '👻', desc: 'جوکر: به هر گروهی می‌پیوندد، سرگروه نمی‌شود و در امتیاز اندازه حساب نمی‌شود.', wild: true },
+  ];
+  const TRIBE_BY_ID = {};
+  TRIBES.forEach((t) => (TRIBE_BY_ID[t.id] = t));
+
+  const BAND_POINTS = [0, 0, 1, 3, 6, 10, 15];
+  const HAND_LIMIT = 10;
+  const DIV_BONUS = 3;
+  const MERCHANT_BONUS = 2;
+
+  const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  function fa(n) {
+    return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[d]);
+  }
+
+  function makeRng(seed) {
+    let a = (seed >>> 0) || 0x9e3779b9;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function emit(st, type, pid, text, extra) {
+    const ev = Object.assign({ type, pid, text }, extra || {});
+    st.events.push(ev);
+    st.history.push(ev);
+    if (st.history.length > 80) st.history.shift();
+  }
+  const pname = (st, pid) => st.players[pid].name;
+
+  /* ---------- ساخت بازی ---------- */
+  function newGame(opts) {
+    const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 4294967296);
+    const rng = makeRng(seed);
+    const n = opts.players.length;
+    const tribeIds = shuffle(TRIBES.map((t) => t.id), rng).slice(0, 6);
+
+    const tiers = [
+      [4, 4, 5, 5, 5, 6],
+      [6, 6, 7, 7, 8, 8],
+      [8, 9, 10, 10, 11, 12],
+    ].map((t) => shuffle(t.slice(), rng));
+    const regions = REGIONS.map((r, i) =>
+      Object.assign({}, r, { tokens: [tiers[0][i], tiers[1][i], tiers[2][i]] })
+    );
+
+    const allCards = [];
+    tribeIds.forEach((tid) => {
+      if (tid === 'shadow') {
+        for (let k = 0; k < 12; k++) allCards.push({ id: 'shadow-' + k, tribe: 'shadow', color: null });
+      } else {
+        for (let c = 0; c < 6; c++)
+          for (let k = 0; k < 2; k++) allCards.push({ id: tid + '-' + c + '-' + k, tribe: tid, color: c });
+      }
+    });
+
+    const st = {
+      rng,
+      seed,
+      n,
+      players: opts.players.map((p, i) => ({ id: i, name: p.name, human: !!p.human, hand: [], score: 0 })),
+      tribeIds,
+      regions,
+      markers: REGIONS.map(() => Array(n).fill(0)),
+      allCards,
+      age: 0,
+      maxAge: n >= 4 ? 3 : 2,
+      events: [],
+      history: [],
+      phase: 'turn',
+      current: 0,
+      turnNo: 0,
+    };
+    startAge(st, Math.floor(rng() * n));
+    return st;
+  }
+
+  function startAge(st, first) {
+    st.age++;
+    st.dragonsSeen = 0;
+    st.ageOver = false;
+    st.scored = false;
+    st.bands = [];
+    st.guard = st.players.map(() => []);
+    st.divToken = null;
+    st.pending = null;
+    st.summary = null;
+    st.phase = 'turn';
+
+    const cards = shuffle(st.allCards.slice(), st.rng);
+    st.players.forEach((p) => {
+      p.hand = [cards.pop()];
+    });
+    const market = [];
+    for (let i = 0; i < 5; i++) market.push(cards.pop());
+    const dragons = [0, 1, 2].map((i) => ({ id: 'dragon-' + i, dragon: true }));
+    const half = Math.floor(cards.length / 2);
+    const bottom = shuffle(cards.slice(0, half).concat(dragons), st.rng);
+    st.deck = bottom.concat(cards.slice(half));
+    st.market = market;
+    st.current = first;
+    emit(st, 'age', null, 'دوره‌ی ' + fa(st.age) + ' آغاز شد. ' + pname(st, first) + ' شروع می‌کند.');
+    skipIfStuck(st);
+  }
+
+  function startNextAge(st) {
+    if (st.phase !== 'ageSummary') return;
+    let first = 0;
+    st.players.forEach((p) => {
+      if (p.score < st.players[first].score) first = p.id;
+    });
+    startAge(st, first);
+  }
+
+  /* ---------- کارت کشیدن ---------- */
+  function drawTop(st) {
+    while (st.deck.length) {
+      const c = st.deck.pop();
+      if (c.dragon) {
+        st.dragonsSeen++;
+        emit(st, 'dragon', null, '🐉 اژدها! (' + fa(st.dragonsSeen) + ' از ۳)', { n: st.dragonsSeen });
+        if (st.dragonsSeen >= 3) {
+          st.ageOver = true;
+          return null;
+        }
+        continue;
+      }
+      return c;
+    }
+    st.ageOver = true;
+    return null;
+  }
+  function refillMarket(st, idx) {
+    if (st.ageOver) {
+      st.market[idx] = null;
+      return;
+    }
+    st.market[idx] = drawTop(st);
+  }
+
+  /* ---------- تحلیل گروه ---------- */
+  function markerCount(st, rid, pid) {
+    const arr = st.markers[rid];
+    return st.n === 2 ? arr[0] + arr[1] : arr[pid];
+  }
+
+  function analyzeBand(st, pid, cardIds, leaderId) {
+    const hand = st.players[pid].hand;
+    if (!cardIds || !cardIds.length) return { ok: false, reason: 'کارتی انتخاب نشده.' };
+    const cards = [];
+    const seen = new Set();
+    for (const id of cardIds) {
+      if (seen.has(id)) return { ok: false, reason: 'کارت تکراری.' };
+      seen.add(id);
+      const c = hand.find((x) => x.id === id);
+      if (!c) return { ok: false, reason: 'کارت در دست تو نیست.' };
+      cards.push(c);
+    }
+    const real = cards.filter((c) => c.tribe !== 'shadow');
+    if (!real.length) return { ok: false, reason: 'گروه باید دست‌کم یک کارت غیر سایه داشته باشد.' };
+    const sameTribe = real.every((c) => c.tribe === real[0].tribe);
+    const sameColor = real.every((c) => c.color === real[0].color);
+    if (!sameTribe && !sameColor) return { ok: false, reason: 'کارت‌های گروه باید هم‌قبیله یا هم‌رنگ باشند.' };
+    let leader = null;
+    if (leaderId != null) {
+      leader = cards.find((c) => c.id === leaderId);
+      if (!leader || leader.tribe === 'shadow') return { ok: false, reason: 'سرگروه نامعتبر است.' };
+    } else leader = real[0];
+    const size = cards.length;
+    const tribe = leader.tribe;
+    const scoreSize = real.length + (tribe === 'smith' ? 1 : 0);
+    let regionOptions = [];
+    if (tribe === 'peri') {
+      for (let r = 0; r < 6; r++) if (size > markerCount(st, r, pid)) regionOptions.push(r);
+    } else if (size > markerCount(st, leader.color, pid)) regionOptions = [leader.color];
+    return { ok: true, cards, leader, leaderId: leader.id, tribe, size, scoreSize, regionOptions, sameTribe, sameColor };
+  }
+
+  /* ---------- اقدام‌ها ---------- */
+  function guard(st, pid, phase) {
+    if (st.phase !== phase) return { ok: false, reason: 'اکنون ممکن نیست.' };
+    if (phase === 'turn' && st.current !== pid) return { ok: false, reason: 'نوبت تو نیست.' };
+    if (st.pending && st.pending.pid !== pid) return { ok: false, reason: 'نوبت تو نیست.' };
+    return null;
+  }
+
+  function recruit(st, pid, src) {
+    const g = guard(st, pid, 'turn');
+    if (g) return g;
+    const p = st.players[pid];
+    if (p.hand.length >= HAND_LIMIT) return { ok: false, reason: 'دستت پر است (حداکثر ۱۰ کارت).' };
+    let card = null;
+    if (src === 'deck') {
+      card = drawTop(st);
+      if (card) {
+        p.hand.push(card);
+        emit(st, 'recruit', pid, pname(st, pid) + ' یک کارت از بسته برداشت.', { from: 'deck' });
+      }
+    } else {
+      card = st.market[src];
+      if (!card) return { ok: false, reason: 'کارتی آنجا نیست.' };
+      p.hand.push(card);
+      emit(st, 'recruit', pid, pname(st, pid) + ' کارت «' + TRIBE_BY_ID[card.tribe].name + '» را برداشت.', { from: 'market', card });
+      refillMarket(st, src);
+    }
+    endTurn(st);
+    return { ok: true, card };
+  }
+
+  function playBand(st, pid, cardIds, leaderId, regionChoice) {
+    const g = guard(st, pid, 'turn');
+    if (g) return g;
+    const a = analyzeBand(st, pid, cardIds, leaderId);
+    if (!a.ok) return a;
+    const p = st.players[pid];
+    const set = new Set(cardIds);
+    p.hand = p.hand.filter((c) => !set.has(c.id));
+    const band = { pid, cards: a.cards, leaderId: a.leaderId, tribe: a.tribe, size: a.size, scoreSize: a.scoreSize, region: null };
+    st.bands.push(band);
+
+    let region = null;
+    if (a.regionOptions.length) {
+      region = a.regionOptions.includes(regionChoice) ? regionChoice : a.regionOptions[0];
+      st.markers[region][pid]++;
+      band.region = region;
+    }
+    const T = TRIBE_BY_ID[a.tribe];
+    let text = pname(st, pid) + ' گروهی ' + fa(a.size) + ' نفره با سرگروه «' + T.name + '» بست';
+    text += region != null ? ' و در ' + st.regions[region].name + ' پرچم زد.' : ' (پرچمی نزد).';
+    emit(st, 'band', pid, text, { band, region });
+
+    switch (a.tribe) {
+      case 'div':
+        if (!st.divToken || a.size > st.divToken.size) {
+          st.divToken = { pid, size: a.size };
+          emit(st, 'ability', pid, '👹 ' + pname(st, pid) + ' نشان دیو را گرفت.');
+        }
+        break;
+      case 'guard':
+        st.guard[pid].push(a.size);
+        break;
+      case 'merchant':
+        p.score += MERCHANT_BONUS;
+        emit(st, 'ability', pid, '💰 ' + pname(st, pid) + ' ' + fa(MERCHANT_BONUS) + ' امتیاز گرفت.');
+        break;
+      case 'bard': {
+        const c = drawTop(st);
+        if (c) {
+          p.hand.push(c);
+          emit(st, 'ability', pid, '🎻 ' + pname(st, pid) + ' یک کارت از بسته کشید.');
+        }
+        break;
+      }
+      case 'nomad':
+        band.keepAll = true;
+        break;
+    }
+
+    if (st.ageOver) {
+      finishAge(st);
+      return { ok: true, band };
+    }
+    if (a.tribe === 'seer' && st.market.some(Boolean)) {
+      st.phase = 'seer';
+      st.pending = { type: 'seer', pid, band };
+      return { ok: true, band, pending: st.pending };
+    }
+    beginDiscard(st, pid, band);
+    return { ok: true, band, pending: st.pending };
+  }
+
+  function beginDiscard(st, pid, band) {
+    const keep = band.keepAll ? Infinity : band.size;
+    if (st.players[pid].hand.length <= keep) {
+      st.pending = null;
+      endTurn(st);
+    } else {
+      st.phase = 'discard';
+      st.pending = { type: 'discard', pid, keep, band };
+    }
+  }
+
+  function resolveSeer(st, pid, idx) {
+    const g = guard(st, pid, 'seer');
+    if (g) return g;
+    const band = st.pending.band;
+    st.phase = 'turn';
+    if (idx != null) {
+      const card = st.market[idx];
+      if (!card) {
+        st.phase = 'seer';
+        return { ok: false, reason: 'کارتی آنجا نیست.' };
+      }
+      st.players[pid].hand.push(card);
+      emit(st, 'ability', pid, '🔮 ' + pname(st, pid) + ' کارت «' + TRIBE_BY_ID[card.tribe].name + '» را رایگان برداشت.');
+      refillMarket(st, idx);
+    }
+    st.pending = null;
+    if (st.ageOver) {
+      finishAge(st);
+      return { ok: true };
+    }
+    beginDiscard(st, pid, band);
+    return { ok: true, pending: st.pending };
+  }
+
+  function resolveDiscard(st, pid, keepIds) {
+    const g = guard(st, pid, 'discard');
+    if (g) return g;
+    const p = st.players[pid];
+    const keep = st.pending.keep;
+    const ids = new Set(keepIds);
+    const kept = p.hand.filter((c) => ids.has(c.id));
+    if (kept.length !== Math.min(keep, p.hand.length) || ids.size !== kept.length)
+      return { ok: false, reason: 'باید دقیقاً ' + fa(keep) + ' کارت نگه داری.' };
+    const dropped = p.hand.length - kept.length;
+    p.hand = kept;
+    if (dropped) emit(st, 'discard', pid, pname(st, pid) + ' ' + fa(dropped) + ' کارت دور ریخت.');
+    st.pending = null;
+    st.phase = 'turn';
+    endTurn(st);
+    return { ok: true };
+  }
+
+  function hasAction(st, pid) {
+    const h = st.players[pid].hand;
+    return h.length < HAND_LIMIT || h.some((c) => c.tribe !== 'shadow');
+  }
+
+  function endTurn(st) {
+    st.phase = 'turn';
+    if (st.ageOver) {
+      finishAge(st);
+      return;
+    }
+    st.current = (st.current + 1) % st.n;
+    st.turnNo++;
+    skipIfStuck(st);
+  }
+  function skipIfStuck(st) {
+    for (let i = 0; i < st.n; i++) {
+      if (hasAction(st, st.current)) return;
+      emit(st, 'pass', st.current, pname(st, st.current) + ' نمی‌تواند بازی کند و رد می‌شود.');
+      st.current = (st.current + 1) % st.n;
+    }
+    st.ageOver = true;
+    finishAge(st);
+  }
+
+  /* ---------- امتیازدهی ---------- */
+  function guardTotal(st, pid) {
+    return (st.guard[pid] || []).reduce((a, b) => a + b, 0);
+  }
+  function guardMax(st, pid) {
+    return Math.max(0, ...(st.guard[pid] || []));
+  }
+
+  // نتیجه‌ی یک دیار برای دوره‌ی ageNum؛ counts می‌تواند برای پیش‌بینی جایگزین شود.
+  function rankRegion(st, rid, ageNum, counts) {
+    counts = counts || st.markers[rid];
+    const entries = [];
+    for (let p = 0; p < st.n; p++)
+      if (counts[p] > 0) entries.push({ pid: p, markers: counts[p], g: guardTotal(st, p), gm: guardMax(st, p) });
+    entries.sort((a, b) => b.markers - a.markers || b.g - a.g || b.gm - a.gm);
+    const tokens = st.regions[rid].tokens;
+    const val = (pos) => {
+      const idx = ageNum - 1 - pos;
+      return pos < 3 && idx >= 0 ? tokens[idx] : 0;
+    };
+    const same = (a, b) => a.markers === b.markers && a.g === b.g && a.gm === b.gm;
+    const out = [];
+    let i = 0;
+    while (i < entries.length) {
+      let j = i;
+      while (j + 1 < entries.length && same(entries[j + 1], entries[i])) j++;
+      let total = 0;
+      for (let k = i; k <= j; k++) total += val(k);
+      const share = Math.floor(total / (j - i + 1));
+      for (let k = i; k <= j; k++)
+        out.push({ pid: entries[k].pid, markers: entries[k].markers, pts: share, tied: j > i, pos: i });
+      i = j + 1;
+    }
+    return out;
+  }
+
+  function finishAge(st) {
+    if (st.scored) return;
+    st.scored = true;
+    st.pending = null;
+    const before = st.players.map((p) => p.score);
+    const sum = { age: st.age, regions: [], bands: [], div: null, before, after: null };
+    st.regions.forEach((r) => {
+      const ranks = rankRegion(st, r.id, st.age);
+      ranks.forEach((x) => (st.players[x.pid].score += x.pts));
+      sum.regions.push({ id: r.id, ranks });
+    });
+    const bandTotals = Array(st.n).fill(0);
+    st.bands.forEach((b) => {
+      const pts = BAND_POINTS[Math.min(6, b.scoreSize)];
+      bandTotals[b.pid] += pts;
+      st.players[b.pid].score += pts;
+    });
+    sum.bands = bandTotals;
+    if (st.divToken) {
+      st.players[st.divToken.pid].score += DIV_BONUS;
+      sum.div = { pid: st.divToken.pid, pts: DIV_BONUS };
+    }
+    sum.after = st.players.map((p) => p.score);
+    st.summary = sum;
+    emit(st, 'ageEnd', null, 'دوره‌ی ' + fa(st.age) + ' به پایان رسید.');
+    if (st.age >= st.maxAge) {
+      st.phase = 'gameOver';
+      const totalMarkers = (pid) => st.markers.reduce((a, row) => a + row[pid], 0);
+      let best = null;
+      st.players.forEach((p) => {
+        const key = [p.score, totalMarkers(p.id)];
+        if (!best || key[0] > best.key[0] || (key[0] === best.key[0] && key[1] > best.key[1]))
+          best = { key, winners: [p.id] };
+        else if (key[0] === best.key[0] && key[1] === best.key[1]) best.winners.push(p.id);
+      });
+      st.winners = best.winners;
+    } else st.phase = 'ageSummary';
+  }
+
+  /* ---------- فهرست گروه‌های ممکن (برای هوش مصنوعی و راهنمای رابط) ---------- */
+  function legalBands(st, pid) {
+    const hand = st.players[pid].hand;
+    const n = hand.length;
+    const out = [];
+    for (let mask = 1; mask < 1 << n; mask++) {
+      const cards = [];
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) cards.push(hand[i]);
+      const real = cards.filter((c) => c.tribe !== 'shadow');
+      if (!real.length) continue;
+      const sameTribe = real.every((c) => c.tribe === real[0].tribe);
+      const sameColor = real.every((c) => c.color === real[0].color);
+      if (!sameTribe && !sameColor) continue;
+      const ids = cards.map((c) => c.id);
+      const seenKey = new Set();
+      for (const c of real) {
+        const key = c.tribe + ':' + c.color;
+        if (seenKey.has(key)) continue;
+        seenKey.add(key);
+        const a = analyzeBand(st, pid, ids, c.id);
+        if (a.ok) out.push({ ids, a });
+      }
+    }
+    return out;
+  }
+
+  return {
+    REGIONS, TRIBES, TRIBE_BY_ID, BAND_POINTS, HAND_LIMIT, DIV_BONUS, MERCHANT_BONUS,
+    fa, makeRng, shuffle,
+    newGame, startNextAge, recruit, playBand, resolveSeer, resolveDiscard,
+    analyzeBand, legalBands, rankRegion, markerCount, hasAction, guardTotal,
+  };
+});
+</script>
+<script>/* شش دیار — هوش مصنوعی ربات‌ها */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'));
+  else root.AI = factory(root.Engine);
+})(typeof self !== 'undefined' ? self : this, function (E) {
+  'use strict';
+
+  const NOISE = [2.2, 0.9, 0.25]; // آسان، متوسط، سخت
+  const TRIBE_W = { peri: 1.3, seer: 1.0, bard: 0.9, smith: 0.8, div: 0.8, merchant: 0.9, nomad: 0.6, guard: 0.7, shadow: 1.1 };
+
+  function gauss(rng) {
+    return (rng() + rng() + rng() - 1.5) * 1.15;
+  }
+
+  // امتیاز پیش‌بینی‌شده‌ی بازیکن در یک دیار (دوره‌ی جاری + دوره‌های بعد با وزن کمتر)
+  function projected(st, rid, pid, delta) {
+    const counts = st.markers[rid].slice();
+    counts[pid] += delta;
+    let total = 0;
+    for (let k = st.age; k <= st.maxAge; k++) {
+      const w = k === st.age ? 1 : 0.55;
+      const r = E.rankRegion(st, rid, k, counts).find((x) => x.pid === pid);
+      total += (r ? r.pts : 0) * w;
+    }
+    return total;
+  }
+
+  function cardScore(c, hand) {
+    if (c.tribe === 'shadow') return 1.0 + 0.15 * hand.length;
+    let t = 0, k = 0;
+    for (const h of hand) {
+      if (h.tribe === c.tribe) t++;
+      if (h.color === c.color && h.tribe !== 'shadow') k++;
+      if (h.tribe === 'shadow') {
+        t += 0.4;
+        k += 0.4;
+      }
+    }
+    return 0.7 * t + 0.45 * k + (TRIBE_W[c.tribe] || 1);
+  }
+
+  function evalBand(st, pid, cand, region) {
+    const a = cand.a;
+    let v = E.BAND_POINTS[Math.min(6, a.scoreSize)];
+    if (region != null) v += projected(st, region, pid, 1) - projected(st, region, pid, 0);
+    switch (a.tribe) {
+      case 'div':
+        if (!st.divToken || a.size > st.divToken.size) v += E.DIV_BONUS * 0.7;
+        break;
+      case 'guard': v += 0.8; break;
+      case 'merchant': v += E.MERCHANT_BONUS; break;
+      case 'bard': v += 1.0; break;
+      case 'seer': v += 1.2; break;
+    }
+    const rem = st.players[pid].hand.length - a.size;
+    const keep = a.tribe === 'nomad' ? rem : Math.min(rem, a.size);
+    v -= Math.max(0, rem - keep) * 0.7;
+    return v;
+  }
+
+  function bestBand(st, pid, level) {
+    const cands = E.legalBands(st, pid);
+    let best = null;
+    for (const cand of cands) {
+      const regions = cand.a.regionOptions.length ? cand.a.regionOptions : [null];
+      for (const r of regions) {
+        const v = evalBand(st, pid, cand, r) + gauss(st.rng) * NOISE[level];
+        if (!best || v > best.v) best = { v, cand, region: r };
+      }
+    }
+    return best;
+  }
+
+  function bestRecruit(st, pid, level) {
+    const hand = st.players[pid].hand;
+    let best = { src: 'deck', v: 1.3 + gauss(st.rng) * NOISE[level] * 0.5 };
+    st.market.forEach((c, i) => {
+      if (!c) return;
+      const v = cardScore(c, hand) + gauss(st.rng) * NOISE[level] * 0.5;
+      if (v > best.v) best = { src: i, v };
+    });
+    return best;
+  }
+
+  function decide(st, pid, level) {
+    level = level == null ? 1 : level;
+    const hand = st.players[pid].hand;
+    const canRecruit = hand.length < E.HAND_LIMIT;
+    const band = bestBand(st, pid, level);
+    if (!canRecruit) return { type: 'band', band };
+    if (band) {
+      const thresh = 4.2 - 1.5 * st.dragonsSeen - (hand.length >= 8 ? 1.5 : 0);
+      if (band.v >= thresh || (hand.length >= 9 && band.v > 0)) return { type: 'band', band };
+    }
+    return { type: 'recruit', src: bestRecruit(st, pid, level).src };
+  }
+
+  function chooseSeer(st, pid) {
+    const hand = st.players[pid].hand;
+    let best = null;
+    st.market.forEach((c, i) => {
+      if (!c) return;
+      const v = cardScore(c, hand);
+      if (!best || v > best.v) best = { i, v };
+    });
+    return best ? best.i : null;
+  }
+
+  // کارت‌هایی که باید نگه داشت (بیشترین هم‌افزایی)
+  function chooseKeep(st, pid, keep) {
+    let hand = st.players[pid].hand.slice();
+    while (hand.length > keep) {
+      let worst = 0, wv = Infinity;
+      hand.forEach((c, i) => {
+        const v = cardScore(c, hand.filter((_, j) => j !== i));
+        if (v < wv) {
+          wv = v;
+          worst = i;
+        }
+      });
+      hand.splice(worst, 1);
+    }
+    return hand.map((c) => c.id);
+  }
+
+  // اجرای کامل نوبت یک ربات (همه‌ی مراحل پشت‌سرهم)
+  function playTurn(st, pid, level) {
+    const act = decide(st, pid, level);
+    let res;
+    if (act.type === 'recruit') res = E.recruit(st, pid, act.src);
+    else res = E.playBand(st, pid, act.band.cand.ids, act.band.cand.a.leaderId, act.band.region);
+    if (!res.ok) {
+      // اگر چیزی نشد، حداقل کارت بردار
+      res = E.recruit(st, pid, 'deck');
+    }
+    return act;
+  }
+  function resolvePending(st, level) {
+    const p = st.pending;
+    if (!p) return;
+    if (p.type === 'seer') E.resolveSeer(st, p.pid, chooseSeer(st, p.pid));
+    else if (p.type === 'discard') E.resolveDiscard(st, p.pid, chooseKeep(st, p.pid, p.keep));
+  }
+
+  return { decide, playTurn, resolvePending, chooseSeer, chooseKeep, cardScore };
+});
+</script>
+<script>/* شش دیار — رابط کاربری */
+(function () {
+  'use strict';
+  const E = window.Engine, AI = window.AI;
+  const fa = E.fa;
+  const PCOL = ['#ffd166', '#7dd3fc', '#f9a8d4', '#bef264'];
+  const BOTS = ['رستم', 'تهمینه', 'آرش'];
+  const LEVELS = ['آسان', 'متوسط', 'سخت'];
+  const INK = { 2: '#1b1b1b' }; // رنگ نوشته روی دیار زرد
+
+  let G = null;
+  const cfg = { opp: 2, level: 1 };
+  const ui = { sel: new Set(), mkt: null, deck: false, keep: new Set(), sheet: null, modal: null, busy: false, pulse: null, last: {}, prevHand: null };
+  const $app = document.getElementById('app');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* ---------- کمکی‌ها ---------- */
+  const me = () => G.players[0];
+  const myTurn = () => G && G.phase === 'turn' && G.current === 0 && !G.pending;
+  const tribeOrder = () => G.tribeIds;
+  function sortedHand() {
+    const ord = tribeOrder();
+    return me().hand.slice().sort((a, b) => ord.indexOf(a.tribe) - ord.indexOf(b.tribe) || (a.color ?? 9) - (b.color ?? 9));
+  }
+
+  function cardHTML(c, o) {
+    o = o || {};
+    if (!c) return '<div class="card empty ' + (o.mini ? 'mini' : '') + '"></div>';
+    const T = E.TRIBE_BY_ID[c.tribe];
+    const R = c.color == null ? null : E.REGIONS[c.color];
+    const col = R ? R.color : '#7b8190';
+    const ink = R && INK[R.id] ? INK[R.id] : '#fff';
+    const cls = ['card', o.mini ? 'mini' : '', o.sel ? 'sel' : '', o.dim ? 'dim' : '', o.isNew ? 'new' : ''].join(' ');
+    return (
+      '<div class="' + cls + '" data-act="' + (o.act || '') + '" data-id="' + c.id + '"' +
+      (o.idx != null ? ' data-idx="' + o.idx + '"' : '') +
+      ' style="--c:' + col + '"><div class="strip" style="color:' + ink + '">' + (R ? R.glyph : '✦') +
+      '</div><div class="ico">' + T.icon + '</div><div class="nm">' + T.name + '</div></div>'
+    );
+  }
+
+  /* ---------- نمایش ---------- */
+  function render() {
+    if (!G) return renderStart();
+    const handEl = document.querySelector('.hand');
+    const scroll = handEl ? handEl.scrollLeft : 0;
+    $app.innerHTML = gameHTML() + (ui.modal ? modalHTML() : '') + (ui.sheet ? sheetHTML() : '');
+    const h = document.querySelector('.hand');
+    if (h) h.scrollLeft = scroll;
+    ui.pulse = null;
+    ui.prevHand = new Set(me().hand.map((c) => c.id));
+  }
+
+  function renderStart() {
+    $app.innerHTML =
+      '<div class="start"><div class="hero"><div class="logo">🏔️</div><h1>شش دیار</h1>' +
+      '<div class="sub">نبرد قبایل برای فرمانروایی بر شش سرزمین</div>' +
+      '<div class="opt"><div class="t">تعداد حریف‌ها</div><div class="chips">' +
+      [1, 2, 3].map((n) => '<button class="chip ' + (cfg.opp === n ? 'on' : '') + '" data-act="opp" data-v="' + n + '">' + fa(n) + ' ربات</button>').join('') +
+      '</div></div>' +
+      '<div class="opt"><div class="t">سطح هوش ربات‌ها</div><div class="chips">' +
+      LEVELS.map((l, i) => '<button class="chip ' + (cfg.level === i ? 'on' : '') + '" data-act="level" data-v="' + i + '">' + l + '</button>').join('') +
+      '</div></div>' +
+      '<button class="btn primary" data-act="start">شروع بازی</button>' +
+      '<div class="note">نمونه‌ی اولیه — بازی چهارنفره ۳ دوره، دو و سه‌نفره ۲ دوره دارد.</div>' +
+      '</div></div>' + (ui.modal ? modalHTML() : '');
+  }
+
+  function gameHTML() {
+    const dragons = [0, 1, 2].map((i) => '<i class="' + (i < G.dragonsSeen ? 'on' : '') + '"></i>').join('');
+    const pl = G.players
+      .map((p) => {
+        const mk = G.markers.reduce((a, row) => a + row[p.id], 0);
+        const last = ui.last[p.id] ? '<span title="آخرین گروه"><bdi>' + ui.last[p.id] + '</bdi></span>' : '';
+        return (
+          '<div class="pl ' + (G.current === p.id && G.phase !== 'gameOver' ? 'cur' : '') + '" style="--pc:' + PCOL[p.id] + '">' +
+          '<div class="r1"><span class="dot"></span><b>' + p.name + '</b><span class="sc">' + fa(p.score) + '</span></div>' +
+          '<div class="r2"><span>🃏' + fa(p.hand.length) + '</span><span>🚩' + fa(mk) + '</span>' + (p.id ? last : '') + '</div></div>'
+        );
+      })
+      .join('');
+    const tribes = '<div class="tribes" data-act="tribes">قبایل این بازی: ' +
+      G.tribeIds.map((t) => '<span class="i">' + E.TRIBE_BY_ID[t].icon + '</span>').join('') + ' ⓘ</div>';
+
+    return (
+      '<div class="game">' +
+      '<div class="top"><div class="ttl">شش دیار</div><div class="age">دوره ' + fa(G.age) + ' از ' + fa(G.maxAge) + '</div>' +
+      '<div class="dragons">🐉 ' + dragons + '</div><button class="ib" data-act="rules">؟</button></div>' +
+      '<div class="players">' + pl + '</div>' + tribes +
+      '<div class="board">' + G.regions.map(regionHTML).join('') + '</div>' +
+      marketHTML() +
+      '<div class="log" data-act="history">' + (G.history.length ? G.history[G.history.length - 1].text : '') + '</div>' +
+      handHTML() + barHTML() + '</div>'
+    );
+  }
+
+  function regionHTML(r) {
+    const rank = E.rankRegion(G, r.id, G.age);
+    const lead = rank.length ? rank[0].pid : -1;
+    const tied = rank.length > 1 && rank[1].markers === rank[0].markers && rank[1].g === rank[0].g ? rank[0].markers : -1;
+    const toks = r.tokens
+      .map((v, i) => '<i class="' + (i === G.age - 1 ? 'first' : i < G.age - 1 ? 'next' : 'off') + '">' + fa(v) + '</i>')
+      .join('');
+    const mks = G.players
+      .filter((p) => G.markers[r.id][p.id] > 0)
+      .map((p) => '<span class="mk ' + (p.id === lead && tied < 0 ? 'lead' : '') + '" style="--pc:' + PCOL[p.id] + '">' + fa(G.markers[r.id][p.id]) + '</span>')
+      .join('');
+    const cls = ['region', ui.pulse === r.id ? 'pulse' : '', ui.sheet && ui.sheet.pickRegion && ui.sheet.regionOptions.includes(r.id) ? 'target' : ''].join(' ');
+    return (
+      '<div class="' + cls + '" style="--c:' + r.color + '"><div class="rh ' + (INK[r.id] ? 'dark' : '') + '"><span>' + r.glyph + '</span>' + r.name + '</div>' +
+      '<div class="tok">' + toks + '</div><div class="mks">' + (mks || '<span class="none">—</span>') + '</div></div>'
+    );
+  }
+
+  function marketHTML() {
+    const seer = G.phase === 'seer' && G.pending && G.pending.pid === 0;
+    const can = (myTurn() && me().hand.length < E.HAND_LIMIT) || seer;
+    const cards = G.market
+      .map((c, i) => cardHTML(c, { mini: true, idx: i, act: can && c ? (seer ? 'seerMkt' : 'market') : '', sel: ui.mkt === i, dim: !can && !!c }))
+      .join('');
+    const deck =
+      '<div class="card back mini ' + (ui.deck ? 'sel' : '') + '" data-act="' + (myTurn() && me().hand.length < E.HAND_LIMIT ? 'deck' : '') + '">' +
+      '<div class="big">🂠</div><small>بسته</small><small>' + fa(G.deck.length) + '</small></div>';
+    return '<div class="market"><div class="lbl">کارت‌های رو</div><div class="row">' + cards + deck + '</div></div>';
+  }
+
+  function handHTML() {
+    const discard = G.phase === 'discard' && G.pending && G.pending.pid === 0;
+    const hand = sortedHand();
+    if (!hand.length) return '<div class="hand"><div class="empty-msg">دستت خالی است</div></div>';
+    const html = hand
+      .map((c) =>
+        cardHTML(c, {
+          act: discard ? 'keep' : myTurn() ? 'hand' : '',
+          sel: discard ? ui.keep.has(c.id) : ui.sel.has(c.id),
+          dim: discard && !ui.keep.has(c.id),
+          isNew: ui.prevHand && !ui.prevHand.has(c.id),
+        })
+      )
+      .join('');
+    return '<div class="hand ' + (hand.length > 6 ? 'tight' : '') + '">' + html + '</div>';
+  }
+
+  function barHTML() {
+    if (G.phase === 'ageSummary' || G.phase === 'gameOver') return '<div class="bar"><div class="hint">پایان دوره…</div></div>';
+    if (G.pending && G.pending.pid === 0) {
+      if (G.pending.type === 'seer')
+        return '<div class="bar"><div class="hint ok">🔮 یک کارت رایگان از کارت‌های رو بردار.</div>' +
+          (ui.mkt != null ? '<button class="btn primary" data-act="seerOk">بردار</button>' : '') +
+          '<button class="btn ghost" data-act="seerSkip">نمی‌خواهم</button></div>';
+      const k = Math.min(G.pending.keep, me().hand.length);
+      return '<div class="bar"><div class="hint">فقط ' + fa(k) + ' کارت را نگه دار (انتخاب‌شده‌ها): ' + fa(ui.keep.size) + ' از ' + fa(k) + '</div>' +
+        '<button class="btn primary" data-act="keepOk" ' + (ui.keep.size === k ? '' : 'disabled') + '>تأیید</button></div>';
+    }
+    if (!myTurn()) {
+      return '<div class="bar"><div class="hint wait">نوبت ' + G.players[G.current].name + '</div></div>';
+    }
+    const full = me().hand.length >= E.HAND_LIMIT;
+    if (ui.sel.size) {
+      const a = E.analyzeBand(G, 0, [...ui.sel], null);
+      if (a.ok)
+        return '<div class="bar"><div class="hint ok">گروه ' + fa(a.size) + ' نفره — ' + (a.sameTribe ? 'هم‌قبیله' : 'هم‌رنگ') + '</div>' +
+          '<button class="btn ghost" data-act="clear">لغو</button><button class="btn primary" data-act="play">ببند گروه</button></div>';
+      return '<div class="bar"><div class="hint bad">' + a.reason + '</div><button class="btn ghost" data-act="clear">لغو</button></div>';
+    }
+    if (ui.mkt != null)
+      return '<div class="bar"><div class="hint">این کارت را برمی‌داری؟</div><button class="btn ghost" data-act="clear">لغو</button><button class="btn primary" data-act="recruit">بردار</button></div>';
+    if (ui.deck)
+      return '<div class="bar"><div class="hint">یک کارت ناشناخته از بسته؛ شاید اژدها بیاید!</div><button class="btn ghost" data-act="clear">لغو</button><button class="btn primary" data-act="recruit">بکش</button></div>';
+    return '<div class="bar"><div class="hint">' + (full ? 'دستت پر است؛ باید گروه ببندی.' : 'نوبت توست: یک کارت بردار، یا چند کارت هم‌قبیله/هم‌رنگ را برای بستن گروه انتخاب کن.') + '</div></div>';
+  }
+
+  /* ---------- برگه‌ی انتخاب سرگروه ---------- */
+  function sheetHTML() {
+    const s = ui.sheet;
+    const a = E.analyzeBand(G, 0, s.ids, s.leaderId);
+    const hand = me().hand;
+    const cards = s.ids.map((id) => hand.find((c) => c.id === id));
+    const row = cards
+      .map((c) => cardHTML(c, { act: c.tribe === 'shadow' ? '' : 'leader', sel: c.id === s.leaderId, dim: c.tribe === 'shadow' }))
+      .join('');
+    const T = E.TRIBE_BY_ID[a.tribe];
+    let pv = '<b>' + T.icon + ' ' + T.name + ':</b> ' + T.desc + '<br>';
+    if (a.tribe === 'peri') {
+      s.pickRegion = true;
+      s.regionOptions = a.regionOptions;
+      if (a.regionOptions.length) {
+        if (!a.regionOptions.includes(s.region)) s.region = a.regionOptions[0];
+        pv += 'پرچم کجا بزنی؟';
+      } else pv += 'اندازه‌ی گروه برای پرچم‌گذاری کافی نیست.';
+    } else {
+      s.pickRegion = false;
+      const R = E.REGIONS[a.leader.color];
+      s.region = a.regionOptions.length ? a.regionOptions[0] : null;
+      pv += a.regionOptions.length
+        ? '🚩 یک پرچم در <b>' + R.glyph + ' ' + R.name + '</b> می‌زنی.'
+        : '🚩 پرچم نمی‌زنی: برای ' + R.name + ' باید گروهی بزرگ‌تر از ' + fa(E.markerCount(G, a.leader.color, 0)) + ' نفر ببندی.';
+    }
+    const pts = E.BAND_POINTS[Math.min(6, a.scoreSize)];
+    pv += '<br>⭐ امتیاز اندازه‌ی گروه در پایان دوره: <b>' + fa(pts) + '</b>';
+    const rem = hand.length - a.size;
+    const keep = a.tribe === 'nomad' ? rem : Math.min(rem, a.size);
+    if (rem - keep > 0) pv += '<br>🗑️ بعد از این، ' + fa(rem - keep) + ' کارت از دستت باید دور ریخته شود.';
+    const regionChips =
+      a.tribe === 'peri' && a.regionOptions.length
+        ? '<div class="chips">' + a.regionOptions.map((r) => '<button class="chip ' + (s.region === r ? 'on' : '') + '" data-act="sheetRegion" data-v="' + r + '">' + E.REGIONS[r].glyph + ' ' + E.REGIONS[r].name + '</button>').join('') + '</div>'
+        : '';
+    return (
+      '<div class="ov" data-act="cancelSheet"><div class="sheet" data-stop="1"><h2>سرگروه را انتخاب کن</h2>' +
+      '<p>رنگِ سرگروه، دیارِ پرچم را تعیین می‌کند و قدرتِ قبیله‌ی او فعال می‌شود.</p>' +
+      '<div class="cards-row">' + row + '</div><div class="pv">' + pv + '</div>' + regionChips +
+      '<div class="btns"><button class="btn ghost" data-act="cancelSheet">برگشت</button><button class="btn primary" data-act="confirmBand">تأیید و اجرا</button></div></div></div>'
+    );
+  }
+
+  /* ---------- پنجره‌ها ---------- */
+  function modalHTML() {
+    const m = ui.modal;
+    let body = '';
+    if (m.type === 'rules') {
+      body =
+        '<h2>راهنمای بازی</h2>' +
+        '<p>هدف: در پایان آخرین دوره بیشترین امتیاز را داشته باشی. بازی چهارنفره ۳ دوره و دو یا سه‌نفره ۲ دوره دارد.</p>' +
+        '<h3>نوبت تو — یکی از این دو کار</h3><ul>' +
+        '<li><b>برداشتن کارت:</b> یک کارت از ردیف «کارت‌های رو» یا از روی بسته (ناشناخته). دستت حداکثر ۱۰ کارت می‌گیرد.</li>' +
+        '<li><b>بستن گروه:</b> چند کارت <b>هم‌قبیله</b> یا <b>هم‌رنگ</b> بازی کن (سایه‌ها جوکرند). یکی را سرگروه کن.</li></ul>' +
+        '<h3>وقتی گروه می‌بندی</h3><ul>' +
+        '<li>اگر اندازه‌ی گروه <b>بیشتر</b> از تعداد پرچم‌هایت در دیارِ هم‌رنگ سرگروه باشد، یک پرچم در آن دیار می‌زنی. (در بازی دو‌نفره، پرچم‌های هر دو نفر حساب می‌شود.)</li>' +
+        '<li>قدرت قبیله‌ی سرگروه فعال می‌شود (فقط سرگروه).</li>' +
+        '<li>سپس فقط به اندازه‌ی تعداد کارت‌های گروه می‌توانی کارت در دست نگه داری؛ بقیه دور ریخته می‌شود.</li></ul>' +
+        '<h3>پایان دوره</h3><ul>' +
+        '<li>وقتی <b>سومین اژدها</b> از بسته بیرون بیاید، دوره بلافاصله تمام می‌شود.</li>' +
+        '<li>هر دیار: بیشترین پرچم، نشانِ بزرگ‌تر را می‌برد. دوره‌ی ۱ فقط نفر اول؛ دوره‌ی ۲ نفر اول و دوم؛ دوره‌ی ۳ تا نفر سوم. (در تساوی، امتیازها تقسیم می‌شود.)</li>' +
+        '<li>امتیاز اندازه‌ی گروه‌ها: ۱ نفر ←۰، ۲←۱، ۳←۳، ۴←۶، ۵←۱۰، ۶ و بیشتر ←۱۵.</li>' +
+        '<li>پرچم‌ها تا آخر بازی روی نقشه می‌مانند؛ کارت‌ها دوباره بُر می‌خورند.</li></ul>' +
+        '<div class="btns"><button class="btn primary" data-act="closeModal">بستن</button></div>';
+    } else if (m.type === 'tribes') {
+      body =
+        '<h2>قبایل این بازی</h2><p>هر قبیله ۱۲ کارت دارد. فقط قدرتِ سرگروه فعال می‌شود.</p>' +
+        G.tribeIds.map((id) => {
+          const T = E.TRIBE_BY_ID[id];
+          return '<div class="tr"><div class="i">' + T.icon + '</div><div><b>' + T.name + '</b><br><span style="font-size:13px;color:#cdd5ea">' + T.desc + '</span></div></div>';
+        }).join('') +
+        '<div class="btns"><button class="btn primary" data-act="closeModal">بستن</button></div>';
+    } else if (m.type === 'history') {
+      body = '<h2>رویدادها</h2><div class="hist">' + G.history.slice().reverse().map((e) => '<div>' + e.text + '</div>').join('') + '</div>' +
+        '<div class="btns"><button class="btn primary" data-act="closeModal">بستن</button></div>';
+    } else if (m.type === 'summary') {
+      body = summaryHTML();
+    }
+    return '<div class="ov" data-act="' + (m.type === 'summary' ? '' : 'closeModal') + '"><div class="sheet" data-stop="1">' + body + '</div></div>';
+  }
+
+  function summaryHTML() {
+    const s = G.summary;
+    const head = '<tr><th></th>' + G.players.map((p) => '<th style="color:' + PCOL[p.id] + '">' + p.name + '</th>').join('') + '</tr>';
+    const rows = s.regions
+      .map((r) => {
+        const R = G.regions[r.id];
+        const cells = G.players
+          .map((p) => {
+            const x = r.ranks.find((q) => q.pid === p.id);
+            return '<td>' + (x ? (x.pts ? '<b><bdi>+' + fa(x.pts) + '</bdi></b>' : '۰') + ' <small style="color:var(--dim)"><bdi>' + fa(x.markers) + '🚩</bdi></small>' : '—') + '</td>';
+          })
+          .join('');
+        return '<tr><td class="rn" style="color:' + R.color + '">' + R.glyph + ' ' + R.name + '</td>' + cells + '</tr>';
+      })
+      .join('');
+    const bandRow = '<tr><td class="rn">⭐ اندازه‌ی گروه‌ها</td>' + s.bands.map((v) => '<td>' + (v ? '<bdi>+' + fa(v) + '</bdi>' : '۰') + '</td>').join('') + '</tr>';
+    const divRow = s.div ? '<tr><td class="rn">👹 نشان دیو</td>' + G.players.map((p) => '<td>' + (p.id === s.div.pid ? '<bdi>+' + fa(s.div.pts) + '</bdi>' : '—') + '</td>').join('') + '</tr>' : '';
+    const tot = '<tr class="tot"><td class="rn">جمع امتیاز</td>' + s.after.map((v, i) => '<td style="color:' + PCOL[i] + '">' + fa(v) + '</td>').join('') + '</tr>';
+    const over = G.phase === 'gameOver';
+    let title = 'پایان دوره‌ی ' + fa(s.age);
+    let extra = '';
+    if (over) {
+      const names = G.winners.map((w) => G.players[w].name).join(' و ');
+      const iWon = G.winners.includes(0);
+      title = (iWon ? '🏆 پیروزی! ' : '') + (G.winners.length > 1 ? 'مساوی: ' : 'برنده: ') + names;
+      extra = '<p>' + (iWon ? 'فرمانروای شش دیار شدی!' : 'این بار ' + names + ' فرمانروا شد. دوباره امتحان کن!') + '</p>';
+    }
+    return (
+      '<h2 class="' + (over ? 'win' : '') + '">' + title + '</h2>' + extra +
+      '<table class="sum">' + head + rows + bandRow + divRow + tot + '</table>' +
+      '<div class="btns">' + (over
+        ? '<button class="btn primary" data-act="again">بازی دوباره</button>'
+        : '<button class="btn primary" data-act="nextAge">دوره‌ی بعد ←</button>') + '</div>'
+    );
+  }
+
+  /* ---------- رویدادها و جریان بازی ---------- */
+  function flushEvents() {
+    G.events.forEach((e) => {
+      if (e.type === 'band') {
+        const T = E.TRIBE_BY_ID[e.band.tribe];
+        ui.last[e.pid] = T.icon + fa(e.band.size);
+        if (e.region != null) ui.pulse = e.region;
+      }
+      if (e.type === 'age') ui.last = {};
+    });
+    G.events.length = 0;
+  }
+
+  function clearSel() {
+    ui.sel.clear();
+    ui.mkt = null;
+    ui.deck = false;
+    ui.sheet = null;
+  }
+
+  function afterAction() {
+    flushEvents();
+    clearSel();
+    if (G.phase === 'ageSummary' || G.phase === 'gameOver') {
+      ui.modal = { type: 'summary' };
+      render();
+      return;
+    }
+    if (G.pending && G.pending.pid === 0) {
+      if (G.pending.type === 'discard') ui.keep = new Set(AI.chooseKeep(G, 0, G.pending.keep));
+      render();
+      return;
+    }
+    render();
+    if (!G.players[G.current].human) botLoop();
+  }
+
+  async function botLoop() {
+    if (ui.busy) return;
+    ui.busy = true;
+    try {
+      while (G && G.phase === 'turn' && !G.pending && !G.players[G.current].human) {
+        await sleep(750);
+        if (!G) return;
+        AI.playTurn(G, G.current, cfg.level);
+        while (G.pending && !G.players[G.pending.pid].human) AI.resolvePending(G);
+        flushEvents();
+        if (G.phase === 'ageSummary' || G.phase === 'gameOver') break;
+        render();
+      }
+    } finally {
+      ui.busy = false;
+    }
+    if (G && (G.phase === 'ageSummary' || G.phase === 'gameOver')) {
+      ui.modal = { type: 'summary' };
+    }
+    render();
+  }
+
+  function startGame() {
+    const players = [{ name: 'تو', human: true }];
+    for (let i = 0; i < cfg.opp; i++) players.push({ name: BOTS[i], human: false });
+    G = E.newGame({ players });
+    ui.last = {};
+    ui.modal = null;
+    ui.prevHand = null;
+    clearSel();
+    flushEvents();
+    render();
+    if (!G.players[G.current].human) botLoop();
+  }
+
+  const H = {
+    opp: (el) => { cfg.opp = +el.dataset.v; render(); },
+    level: (el) => { cfg.level = +el.dataset.v; render(); },
+    start: startGame,
+    hand: (el) => {
+      const id = el.dataset.id;
+      ui.mkt = null; ui.deck = false;
+      ui.sel.has(id) ? ui.sel.delete(id) : ui.sel.add(id);
+      render();
+    },
+    market: (el) => {
+      const i = +el.dataset.idx;
+      ui.sel.clear(); ui.deck = false;
+      ui.mkt = ui.mkt === i ? null : i;
+      render();
+    },
+    deck: () => { ui.sel.clear(); ui.mkt = null; ui.deck = !ui.deck; render(); },
+    clear: () => { clearSel(); render(); },
+    recruit: () => {
+      const src = ui.deck ? 'deck' : ui.mkt;
+      if (src == null) return;
+      const r = E.recruit(G, 0, src);
+      if (!r.ok) { console.warn(r.reason); return; }
+      afterAction();
+    },
+    play: () => {
+      const ids = [...ui.sel];
+      const a = E.analyzeBand(G, 0, ids, null);
+      if (!a.ok) return;
+      // سرگروه پیش‌فرض: اولین کارتی که پرچم‌گذاری ممکن می‌کند
+      let leaderId = a.leaderId;
+      for (const c of a.cards) {
+        if (c.tribe === 'shadow') continue;
+        const b = E.analyzeBand(G, 0, ids, c.id);
+        if (b.regionOptions.length) { leaderId = c.id; break; }
+      }
+      ui.sheet = { ids, leaderId, region: null };
+      render();
+    },
+    leader: (el) => { ui.sheet.leaderId = el.dataset.id; render(); },
+    sheetRegion: (el) => { ui.sheet.region = +el.dataset.v; render(); },
+    cancelSheet: () => { ui.sheet = null; render(); },
+    confirmBand: () => {
+      const s = ui.sheet;
+      const r = E.playBand(G, 0, s.ids, s.leaderId, s.region);
+      if (!r.ok) { console.warn(r.reason); return; }
+      afterAction();
+    },
+    seerMkt: (el) => { const i = +el.dataset.idx; ui.mkt = ui.mkt === i ? null : i; render(); },
+    seerOk: () => { if (ui.mkt == null) return; E.resolveSeer(G, 0, ui.mkt); afterAction(); },
+    seerSkip: () => { E.resolveSeer(G, 0, null); afterAction(); },
+    keep: (el) => {
+      const id = el.dataset.id;
+      const k = Math.min(G.pending.keep, me().hand.length);
+      if (ui.keep.has(id)) ui.keep.delete(id);
+      else if (ui.keep.size < k) ui.keep.add(id);
+      render();
+    },
+    keepOk: () => {
+      const r = E.resolveDiscard(G, 0, [...ui.keep]);
+      if (!r.ok) { console.warn(r.reason); return; }
+      afterAction();
+    },
+    rules: () => { ui.modal = { type: 'rules' }; render(); },
+    tribes: () => { ui.modal = { type: 'tribes' }; render(); },
+    history: () => { ui.modal = { type: 'history' }; render(); },
+    closeModal: () => { ui.modal = null; render(); },
+    nextAge: () => {
+      ui.modal = null;
+      E.startNextAge(G);
+      ui.prevHand = null;
+      flushEvents();
+      render();
+      if (!G.players[G.current].human) botLoop();
+    },
+    again: () => { G = null; ui.modal = null; render(); },
+  };
+
+  $app.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    if (!act) return;
+    // کلیک روی پس‌زمینه‌ی تیره بسته می‌شود، کلیک داخل برگه نه
+    if (el.classList.contains('ov') && e.target !== el) return;
+    if (H[act]) H[act](el);
+  });
+
+  window.__six = { get G() { return G; }, cfg, ui, H, render };
+  render();
+})();
+</script>
+</body>
+</html>
